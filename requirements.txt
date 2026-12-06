@@ -1,0 +1,21 @@
+# ---- Needed NOW (Steps 1-5) ----
+rich
+transformers
+torch
+scikit-learn
+numpy
+pandas
+
+# ---- Needed LATER. Leave commented. Install when that step starts ----
+# faker                  (Step 6)
+# sentence-transformers  (Step 12)
+# qdrant-client          (Step 14)
+# rank_bm25              (Step 14)
+# langgraph              (Step 22)
+# litellm                (Step 10)
+# python-dotenv          (Step 10)
+# pydantic-settings      (Step 10)
+# mcp                    (Step 15)
+# fastapi                (Step 23)
+# uvicorn                (Step 23)
+# sqlalchemy             (Step 7)
