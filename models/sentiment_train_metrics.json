@@ -1,0 +1,5 @@
+{
+  "test_macro_f1": 0.9980716819370832,
+  "base_model": "distilbert-base-uncased",
+  "transformers": "5.24.0"
+}
