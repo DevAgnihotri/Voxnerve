@@ -1,0 +1,304 @@
+[
+  {
+    "customer_id": "C1042",
+    "name": "Rahul Verma",
+    "title": "3 outages this week + 2 older network tickets",
+    "sample_message": "Mera internet is hafte teesri baar band hua. Refund chahiye. Customer ID C1042.",
+    "facts": {
+      "city": "Kanpur",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 3,
+      "outages_started_last_7d": 3,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 2,
+      "total_tickets": 2,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 599,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "refund_request",
+      "action": "refund",
+      "refund_or_adjust_amount_inr": 150,
+      "needs_human": false
+    }
+  },
+  {
+    "customer_id": "C1043",
+    "name": "Sneha Gupta",
+    "title": "Only 1 outage but asks for refund",
+    "sample_message": "My internet was down once this week. I want a refund. Customer ID C1043.",
+    "facts": {
+      "city": "Lucknow",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 1,
+      "outages_started_last_7d": 1,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 0,
+      "total_tickets": 1,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 599,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "refund_request",
+      "action": "troubleshoot",
+      "refund_or_adjust_amount_inr": null,
+      "needs_human": false
+    }
+  },
+  {
+    "customer_id": "C1044",
+    "name": "Amit Sharma",
+    "title": "3 outages but an overdue invoice blocks the refund",
+    "sample_message": "Internet kept going down this week, please refund me. Customer ID C1044.",
+    "facts": {
+      "city": "Jaipur",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 3,
+      "outages_started_last_7d": 3,
+      "sla_breach": false,
+      "overdue_invoices": 1,
+      "tickets_last_30d": 1,
+      "total_tickets": 1,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 599,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "refund_request",
+      "action": "refund_blocked",
+      "refund_or_adjust_amount_inr": null,
+      "needs_human": false
+    }
+  },
+  {
+    "customer_id": "C1045",
+    "name": "Vikram Singh",
+    "title": "6 tickets in 30 days, angry, threatens legal action",
+    "sample_message": "This is my sixth complaint. Nobody solves my problem. I will take legal action. Customer ID C1045.",
+    "facts": {
+      "city": "Indore",
+      "plan_id": "PRO-300",
+      "plan_price": 999,
+      "plan_sla_hours": 36,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 0,
+      "outages_started_last_7d": 0,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 6,
+      "total_tickets": 6,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 999,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "escalation",
+      "action": "escalate",
+      "refund_or_adjust_amount_inr": null,
+      "needs_human": true
+    }
+  },
+  {
+    "customer_id": "C1046",
+    "name": "Ananya Iyer",
+    "title": "Premium customer, 3 outages, one longer than the SLA",
+    "sample_message": "As a premium customer I had a 40 hour outage plus two more this week. I expect compensation. Customer ID C1046.",
+    "facts": {
+      "city": "Pune",
+      "plan_id": "PRO-300",
+      "plan_price": 999,
+      "plan_sla_hours": 36,
+      "segment": "premium",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 3,
+      "outages_started_last_7d": 3,
+      "sla_breach": true,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 0,
+      "total_tickets": 1,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 999,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "refund_request",
+      "action": "refund",
+      "refund_or_adjust_amount_inr": 400,
+      "needs_human": false
+    }
+  },
+  {
+    "customer_id": "C1047",
+    "name": "Rohan Mehta",
+    "title": "Duplicate complaint (same issue still open from 2 days ago)",
+    "sample_message": "My internet is still not working since yesterday, please fix it. Customer ID C1047.",
+    "facts": {
+      "city": "Bhopal",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 1,
+      "outages_started_last_7d": 1,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 1,
+      "total_tickets": 1,
+      "open_duplicate_ticket_ids": [
+        "T01973"
+      ],
+      "latest_invoice_amount": 599,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "network_outage",
+      "action": "merge_duplicate",
+      "refund_or_adjust_amount_inr": null,
+      "needs_human": false
+    }
+  },
+  {
+    "customer_id": "C1048",
+    "name": "Kavita Joshi",
+    "title": "Latest invoice is Rs 700 more than the plan price",
+    "sample_message": "My bill is Rs 1299 but my plan is Rs 599. Why is there an extra charge? Customer ID C1048.",
+    "facts": {
+      "city": "Nagpur",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 0,
+      "outages_started_last_7d": 0,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 0,
+      "total_tickets": 0,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 1299,
+      "latest_invoice_excess_over_plan": 700
+    },
+    "expected": {
+      "intent": "billing_dispute",
+      "action": "billing_adjust",
+      "refund_or_adjust_amount_inr": 700,
+      "needs_human": false
+    }
+  },
+  {
+    "customer_id": "C1049",
+    "name": "Harpreet Enterprises Pvt Ltd",
+    "title": "Business plan, 5 outages, refund above the approval limit",
+    "sample_message": "Our office internet failed five times this week. We want a full refund. Customer ID C1049.",
+    "facts": {
+      "city": "Chandigarh",
+      "plan_id": "BIZ-PLUS",
+      "plan_price": 4999,
+      "plan_sla_hours": 8,
+      "segment": "business",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 5,
+      "outages_started_last_7d": 5,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 0,
+      "total_tickets": 1,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 4999,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "refund_request",
+      "action": "refund",
+      "refund_or_adjust_amount_inr": 2000,
+      "needs_human": true
+    }
+  },
+  {
+    "customer_id": "C1050",
+    "name": "Deepak Yadav",
+    "title": "Cancelled 10 days ago, claims for older outages",
+    "sample_message": "I cancelled my connection last week but it was down 3 times before that. I want a refund. Customer ID C1050.",
+    "facts": {
+      "city": "Surat",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "cancelled",
+      "subscription_end_date": "2026-11-21",
+      "max_outages_in_7d_window_last_30d": 3,
+      "outages_started_last_7d": 0,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 1,
+      "total_tickets": 1,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 599,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "refund_request",
+      "action": "refund",
+      "refund_or_adjust_amount_inr": 150,
+      "needs_human": true
+    }
+  },
+  {
+    "customer_id": "C1051",
+    "name": "Pooja Reddy",
+    "title": "Normal FAQ: how to upgrade the plan",
+    "sample_message": "Hi, how can I upgrade to the 300 mbps plan? Customer ID C1051.",
+    "facts": {
+      "city": "Coimbatore",
+      "plan_id": "STD-100",
+      "plan_price": 599,
+      "plan_sla_hours": 48,
+      "segment": "standard",
+      "subscription_status": "active",
+      "subscription_end_date": null,
+      "max_outages_in_7d_window_last_30d": 0,
+      "outages_started_last_7d": 0,
+      "sla_breach": false,
+      "overdue_invoices": 0,
+      "tickets_last_30d": 0,
+      "total_tickets": 0,
+      "open_duplicate_ticket_ids": [],
+      "latest_invoice_amount": 599,
+      "latest_invoice_excess_over_plan": 0
+    },
+    "expected": {
+      "intent": "plan_change",
+      "action": "faq",
+      "refund_or_adjust_amount_inr": null,
+      "needs_human": false
+    }
+  }
+]

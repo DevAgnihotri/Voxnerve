@@ -1,0 +1,7 @@
+plan_id,name,speed_mbps,monthly_price,sla_hours,refund_eligible
+BASIC-30,Basic 30,30,399,72,0
+STD-100,Standard 100,100,599,48,1
+PRO-300,Pro 300,300,999,36,1
+GIG-1000,Gigabit 1000,1000,1799,24,1
+BIZ-500,Business 500,500,2499,12,1
+BIZ-PLUS,Business Plus,1000,4999,8,1

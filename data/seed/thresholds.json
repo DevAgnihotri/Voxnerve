@@ -1,0 +1,27 @@
+{
+  "values": {
+    "min_outages": 3,
+    "window_days": 7,
+    "claim_window_days": 30,
+    "refund_percent_3_to_4_outages": 25,
+    "refund_percent_5_plus_outages": 40,
+    "sla_breach_extra_percent": 15,
+    "auto_approve_limit_inr": 500,
+    "escalation_ticket_count": 5,
+    "escalation_window_days": 30,
+    "duplicate_window_days": 7,
+    "billing_tolerance_inr": 50
+  },
+  "lists": {
+    "excluded_outage_causes": [
+      "maintenance"
+    ],
+    "sla_segments": [
+      "premium",
+      "business"
+    ],
+    "refund_ineligible_plans": [
+      "BASIC-30"
+    ]
+  }
+}

@@ -7,7 +7,7 @@ numpy
 pandas
 
 # ---- Needed LATER. Leave commented. Install when that step starts ----
-# faker                  (Step 6)
+faker
 # sentence-transformers  (Step 12)
 # qdrant-client          (Step 14)
 # rank_bm25              (Step 14)

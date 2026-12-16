@@ -1,0 +1,25 @@
+{
+  "seed": 42,
+  "reference_now": "2026-12-01 12:00:00",
+  "counts": {
+    "service_plans": 6,
+    "customers": 500,
+    "subscriptions": 500,
+    "invoices": 3000,
+    "outages": 50,
+    "tickets": 2000,
+    "refunds": 200
+  },
+  "planted_customers": [
+    "C1042",
+    "C1043",
+    "C1044",
+    "C1045",
+    "C1046",
+    "C1047",
+    "C1048",
+    "C1049",
+    "C1050",
+    "C1051"
+  ]
+}

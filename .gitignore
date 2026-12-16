@@ -9,3 +9,6 @@ data/raw/
 .qdrant_storage/
 node_modules/
 .DS_Store
+
+.rar
+data/llm_cache.sqlite
