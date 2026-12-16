@@ -1,0 +1,26 @@
+{
+  "_comment": "Step 18: which knowledge-base questions the Investigation agent asks, per intent. 'category' filters the KB (refund, sla, escalation, faq, tone, billing, troubleshooting). Edit here, not in code.",
+  "refund_request": [
+    {"q": "refund eligibility outages in 7 days claim window overdue dues plan", "category": "refund"},
+    {"q": "refund percentage slab amount SLA breach extra and approval limit", "category": null},
+    {"q": "customer reply tone and no promise before approval", "category": "tone"}
+  ],
+  "network_outage": [
+    {"q": "internet not working troubleshooting steps and duplicate open ticket", "category": "troubleshooting"},
+    {"q": "outage SLA hours and escalation", "category": "sla"}
+  ],
+  "slow_speed": [{"q": "slow speed troubleshooting steps", "category": "troubleshooting"}],
+  "billing_dispute": [
+    {"q": "bill higher than plan price extra charge tolerance adjustment", "category": "billing"},
+    {"q": "billing dispute approval limit", "category": null}
+  ],
+  "plan_change": [{"q": "upgrade plan steps and when new speed starts", "category": "faq"}],
+  "cancel_service": [{"q": "cancel service request retention escalation", "category": "escalation"}],
+  "technical_setup": [{"q": "router setup and wifi configuration", "category": "troubleshooting"}],
+  "payment_issue": [{"q": "payment failed autopay late fee", "category": "billing"}],
+  "escalation": [
+    {"q": "customer asks for manager repeated complaints legal threat", "category": "escalation"},
+    {"q": "tone for angry customer", "category": "tone"}
+  ],
+  "general_inquiry": [{"q": "{message}", "category": null}]
+}

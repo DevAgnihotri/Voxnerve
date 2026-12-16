@@ -1,0 +1,11 @@
+[data] intent: train rows=5470, biggest/smallest class ratio=1.21 (OK)
+[data] sentiment: train rows=5470, biggest/smallest class ratio=1.88 (OK)
+[train] intent: synthetic test macro-F1 = 0.999 PASS
+[train] sentiment: synthetic test macro-F1 = 1.000 PASS
+[structure] intent_model: OK
+[structure] sentiment_model: OK
+[hand-written 30] intent acc=0.967 macroF1=0.952 PASS
+[hand-written 30] sentiment acc=0.467 macroF1=0.510 WARN (<0.75)
+[real test_tickets 60] intent acc=0.817  sentiment acc=0.567
+[threshold] at 0.55: 0/30 hand-written messages would become low_confidence
+[speed] intent CPU avg 16.9 ms/message
