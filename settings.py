@@ -1,11 +1,13 @@
-"""Step 10 - Typed settings. Every other file reads configuration from here, never from os.environ directly.
+"""Step 10 (extended in Steps 11-14) - Typed settings. Every other file reads configuration from here, never from os.environ directly.
 
 Values come from (highest priority first): real environment variables, then the .env file, then the defaults below.
 If a value has the wrong type or is out of range, creating Settings() raises an error at startup, which is what we want.
 """
 from __future__ import annotations
 
+import json
 import re
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -54,6 +56,32 @@ class Settings(BaseSettings):
     llm_cache_dir: str = ".llm_cache"
     llm_timeout_seconds: int = Field(60, ge=5, le=300)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    # "now": the mock data was made around a fixed date (data/seed/meta.json). Using the same date keeps
+    # "last 7 days" style questions correct. Set USE_REFERENCE_NOW=false to use the real clock.
+    use_reference_now: bool = True
+    # ---- Step 12: NLP ----
+    nlp_models_dir: str = "nlp/models"
+    nlp_backend: str = "models"                                        # models (your DistilBERT) | rules (keyword fallback, for testing)
+    intent_confidence_threshold: float = Field(0.55, ge=0.0, le=1.0)   # below this: general_inquiry + low_confidence flag
+    urgency_high_score: float = Field(0.60, ge=0.0, le=1.0)
+    urgency_medium_score: float = Field(0.30, ge=0.0, le=1.0)
+    ner_model: str = ""                                                # optional HuggingFace NER model, empty = off
+    # ---- Step 13: embeddings + duplicates ----
+    embedder_backend: Literal["bge", "hash"] = "bge"                   # "hash" = tiny offline fallback (no download)
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_cache_dir: str = ".embed_cache"
+    duplicate_threshold: float = Field(0.85, ge=0.0, le=1.0)           # tickets of DIFFERENT customers
+    duplicate_threshold_same_customer: float = Field(0.55, ge=0.0, le=1.0)   # same customer + same category + still open
+    # ---- Step 14: RAG ----
+    reranker_backend: Literal["cross_encoder", "lexical"] = "cross_encoder"   # "lexical" = offline fallback
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    rag_candidates: int = Field(20, ge=5, le=100)                      # how many each retriever returns before fusing
+    rag_rerank_top_n: int = Field(20, ge=3, le=50)                     # how many fused hits go to the reranker
+    rag_top_k: int = Field(3, ge=1, le=10)                             # final answer size
+    rrf_k: int = Field(60, ge=1, le=200)                               # RRF constant
+    rag_min_chunk_words: int = Field(25, ge=5, le=200)                 # a rule shorter than this is merged with the next one
+    bm25_index_path: str = "data/bm25_index.pkl"
+    kb_dir: str = "data/knowledge_base"
 
     @field_validator("llm_supervisor", "llm_understanding", "llm_rag", "llm_investigation", "llm_resolution",
                      "llm_evaluator", "llm_fallback", "llm_evaluator_fallback")
@@ -64,6 +92,20 @@ class Settings(BaseSettings):
         return v
 
     # ---------- helpers ----------
+    def models_path(self) -> Path:
+        return self.abs_path(self.nlp_models_dir)
+
+    def now(self) -> datetime:
+        """The "current time" for all business questions (see use_reference_now above)."""
+        if self.use_reference_now:
+            meta = self.abs_path("data/seed/meta.json")
+            if meta.exists():
+                return datetime.strptime(json.loads(meta.read_text(encoding="utf-8"))["reference_now"], "%Y-%m-%d %H:%M:%S")
+        return datetime.now().replace(microsecond=0)
+
+    def thresholds(self) -> dict:
+        """Business thresholds written by generate_mock_data.py (Step 6)."""
+        return json.loads(self.abs_path("data/seed/thresholds.json").read_text(encoding="utf-8"))
     def model_for(self, role: str) -> str:
         if role not in ROLES:
             raise ConfigError(f"unknown agent role {role!r}; use one of {ROLES}")
