@@ -1,0 +1,10 @@
+{
+  "_comment": "Step 21: the Supervisor's routing table. Edit routes here, not in code. 'agents' = which agents run, in order. investigation_mode: full (DB + RAG), rag_only, or none.",
+  "routes": {
+    "escalate_direct": {"agents": ["resolution", "evaluator"], "investigation_mode": "none", "why": "a human must handle this, no need to spend time collecting evidence"},
+    "faq":             {"agents": ["investigation", "resolution", "evaluator"], "investigation_mode": "rag_only", "why": "information question: only the knowledge base is needed"},
+    "full":            {"agents": ["investigation", "resolution", "evaluator"], "investigation_mode": "full", "why": "a case: needs the customer's facts and the policy"}
+  },
+  "faq_intents": ["plan_change", "general_inquiry", "technical_setup"],
+  "direct_human_intents": ["escalation", "cancel_service"]
+}

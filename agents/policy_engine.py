@@ -39,7 +39,17 @@ def sla_breach(outages_block: dict | None, sla_hours: int) -> bool:
     return False
 
 
-def decide(analysis: dict, evidence: dict, thresholds: dict | None = None, now: datetime | None = None) -> dict:
+def decide(analysis: dict, evidence: dict, thresholds: dict | None = None, now: datetime | None = None, plan: dict | None = None) -> dict:
+    """plan = the Supervisor's plan (optional). A route of escalate_direct can only make the result MORE careful (a human), never less."""
+    out = _decide(analysis, evidence, thresholds, now)
+    if plan and plan.get("route") == "escalate_direct" and out["decision"] != "escalate":
+        out.update(decision="escalate", amount_inr=None, needs_human=True)
+        out["cited_rule_ids"] = sorted(set(out["cited_rule_ids"]) | {"ESC-006"})
+        out["reasons"].append("supervisor routed to a human: " + plan.get("reason", ""))
+    return out
+
+
+def _decide(analysis: dict, evidence: dict, thresholds: dict | None = None, now: datetime | None = None) -> dict:
     s = get_settings()
     thr = thresholds or s.thresholds()
     v, lists = thr["values"], thr["lists"]

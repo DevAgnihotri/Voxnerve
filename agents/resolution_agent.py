@@ -93,8 +93,8 @@ class ResolutionAgent:
         except Exception:                                          # noqa: BLE001
             return None
 
-    def run(self, analysis: dict, evidence: dict, feedback: str | None = None) -> dict:
-        draft = decide(analysis, evidence)
+    def run(self, analysis: dict, evidence: dict, feedback: str | None = None, plan: dict | None = None) -> dict:
+        draft = decide(analysis, evidence, plan=plan)
         reply = self._llm_reply(draft, analysis, evidence, feedback)
         source, problems = "llm", []
         if reply is not None:

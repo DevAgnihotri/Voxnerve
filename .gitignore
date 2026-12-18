@@ -4,6 +4,8 @@ __pycache__/
 .env
 *.db
 nlp/models/
+models/
+colab_notebooks/models/
 models.zip
 data/raw/
 .qdrant_storage/
@@ -11,8 +13,17 @@ node_modules/
 .DS_Store
 
 .rar
+.zip
+*.safetensors
+*.pt
+*.ckpt
 data/llm_cache.sqlite
 .embed_cache/
 data/bm25_index.pkl
 data/vector_index_meta.json
 .outbox/
+data/outbox/
+data/checkpoints.sqlite
+evaluation/results/
+frontend/node_modules/
+frontend/dist/

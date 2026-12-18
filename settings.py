@@ -61,6 +61,12 @@ class Settings(BaseSettings):
     use_reference_now: bool = True
     # ---- Step 12: NLP ----
     nlp_models_dir: str = "nlp/models"
+    checkpoint_db: str = "data/checkpoints.sqlite"                     # Step 22: where paused graph runs are saved
+    memory_turns: int = Field(6, ge=2, le=50)                          # Step 23: conversation memory keeps this many recent turns
+    memory_dedup_threshold: float = Field(0.90, ge=0.5, le=1.0)        # Step 23: a new fact this similar to an old one updates it
+    customer_cache_size: int = Field(256, ge=1)                        # Step 23: LRU size for customer lookups
+    trace_ring_size: int = Field(50, ge=5)                             # Step 23: how many recent run traces stay in memory
+    api_cors_origins: str = "http://localhost:5177"                    # Step 24: the frontend's address (comma separated)
     nlp_backend: str = "models"                                        # models (your DistilBERT) | rules (keyword fallback, for testing)
     intent_confidence_threshold: float = Field(0.55, ge=0.0, le=1.0)   # below this: general_inquiry + low_confidence flag
     urgency_high_score: float = Field(0.60, ge=0.0, le=1.0)

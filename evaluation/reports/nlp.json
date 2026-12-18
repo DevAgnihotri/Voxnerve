@@ -1,0 +1,71 @@
+{
+ "backend": "rules",
+ "n": 60,
+ "intent": {
+  "accuracy": 0.917,
+  "macro_f1": 0.767,
+  "per_class": {
+   "billing_dispute": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 6
+   },
+   "escalation": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 6
+   },
+   "network_outage": {
+    "precision": 0.6,
+    "recall": 1.0,
+    "f1": 0.75,
+    "support": 6
+   },
+   "plan_change": {
+    "precision": 1.0,
+    "recall": 0.833,
+    "f1": 0.909,
+    "support": 6
+   },
+   "refund_request": {
+    "precision": 1.0,
+    "recall": 0.889,
+    "f1": 0.941,
+    "support": 36
+   },
+   "slow_speed": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 0
+   }
+  }
+ },
+ "sentiment": {
+  "accuracy": 0.717,
+  "macro_f1": 0.807,
+  "per_class": {
+   "negative": {
+    "precision": 0.792,
+    "recall": 0.613,
+    "f1": 0.691,
+    "support": 31
+   },
+   "neutral": {
+    "precision": 0.657,
+    "recall": 0.821,
+    "f1": 0.73,
+    "support": 28
+   },
+   "positive": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1
+   }
+  }
+ },
+ "urgency_accuracy": 0.567
+}

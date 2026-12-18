@@ -85,11 +85,11 @@ class InvestigationAgent:
         return {"data": rules, "gaps": gaps, "ms": round((time.perf_counter() - t0) * 1000, 1)}
 
     # ---------------- put it together ----------------
-    async def arun(self, analysis: dict, parallel: bool = True) -> dict:
+    async def arun(self, analysis: dict, parallel: bool = True, mode: str = "full") -> dict:
         cid, intent, msg = analysis.get("customer_id"), analysis.get("intent", "general_inquiry"), analysis.get("text", "")
         t0 = time.perf_counter()
-        if not cid:
-            db_res = {"data": {}, "gaps": ["no customer id"], "ms": 0.0}
+        if mode == "rag_only" or not cid:                       # FAQ route: the knowledge base is enough
+            db_res = {"data": {}, "gaps": [] if mode == "rag_only" else ["no customer id"], "ms": 0.0}
             rag_res = await asyncio.to_thread(self._rag_branch, intent, msg)
         elif parallel:
             db_res, rag_res = await asyncio.gather(asyncio.to_thread(self._db_branch, cid), asyncio.to_thread(self._rag_branch, intent, msg))
@@ -99,8 +99,8 @@ class InvestigationAgent:
         total = round((time.perf_counter() - t0) * 1000, 1)
         return self._bundle(cid, db_res, rag_res, total, parallel)
 
-    def run(self, analysis: dict, parallel: bool = True) -> dict:
-        return asyncio.run(self.arun(analysis, parallel))
+    def run(self, analysis: dict, parallel: bool = True, mode: str = "full") -> dict:
+        return asyncio.run(self.arun(analysis, parallel, mode))
 
     def _bundle(self, cid, db_res, rag_res, total_ms, parallel) -> dict:
         d = db_res["data"]
@@ -137,7 +137,7 @@ class InvestigationAgent:
             "tickets": {"last_30d": len(recent), "open": [t["ticket_id"] for t in open_t], "all_90d": tk["tickets"] if tk else []},
             "invoices": inv, "city_outages": d.get("city_outages"),
             "rules": rag_res["data"], "rule_ids": sorted({rid for r in rag_res["data"] for rid in r["rule_ids"]}),
-            "facts": facts, "gaps": gaps, "complete": not gaps and bool(cust) and bool(rag_res["data"]),
+            "facts": facts, "gaps": gaps, "complete": not gaps and (bool(cust) or not db_res["ms"]) and bool(rag_res["data"]),
             "timing": {"mode": "parallel" if parallel else "sequential", "total_ms": total_ms, "db_ms": db_res["ms"], "rag_ms": rag_res["ms"]},
         }
 

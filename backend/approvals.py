@@ -74,4 +74,79 @@ def record_approval(refund_id: str, reviewer: str, role: str, decision: str, run
         conn.close()
 
 
-__all__ = ["record_approval", "ApprovalError", "REFUND_TRANSITIONS"]
+# ---------------------------------------------------------------------------------------------------------------------
+# Step 22: the graph PAUSES at the approval step. The pause is stored as a row in `approvals` with status "pending".
+# A human (dashboard / API / demo script) later calls decide_approval(). Still plain Python, still NOT an MCP tool.
+# ---------------------------------------------------------------------------------------------------------------------
+def request_approval(run_id: str, proposed: dict, db_path=None) -> str:
+    """Create a pending approval row for a run. `proposed` = {"kind","amount_inr","refund_id"?, "senior_required", "customer_id", ...}."""
+    now = get_settings().now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = open_db(read_only=False, path=db_path)
+    try:
+        ensure_schema(conn)
+        existing = conn.execute("SELECT approval_id FROM approvals WHERE run_id = ? AND status = 'pending'", [run_id]).fetchone()
+        if existing:                                              # asking twice for the same run must not create two rows
+            return existing["approval_id"]
+        approval_id = "A" + uuid.uuid4().hex[:8].upper()
+        conn.execute("INSERT INTO approvals (approval_id, run_id, proposed_action, status) VALUES (?,?,?,?)",
+                     [approval_id, run_id, json.dumps(proposed), "pending"])
+        conn.commit()
+        return approval_id
+    finally:
+        conn.close()
+
+
+def list_approvals(status: str | None = "pending", db_path=None) -> list[dict]:
+    conn = open_db(read_only=True, path=db_path)
+    try:
+        sql, args = "SELECT * FROM approvals", []
+        if status:
+            sql, args = sql + " WHERE status = ?", [status]
+        rows = conn.execute(sql + " ORDER BY approval_id", args).fetchall()
+        return [{**dict(r), "proposed_action": json.loads(r["proposed_action"])} for r in rows]
+    finally:
+        conn.close()
+
+
+def decide_approval(approval_id: str, reviewer: str, role: str, decision: str, db_path=None) -> dict:
+    """Human decision on a pending approval. Refund approvals also move the refund (pending_approval -> approved/rejected)."""
+    if role not in ROLES:
+        raise ApprovalError("BAD_ROLE", f"role must be one of {list(ROLES)}")
+    if decision not in DECISIONS:
+        raise ApprovalError("BAD_DECISION", f"decision must be one of {list(DECISIONS)}")
+    if not reviewer or not reviewer.strip():
+        raise ApprovalError("BAD_REVIEWER", "reviewer name is required (it goes into the audit trail)")
+    s = get_settings()
+    now = s.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = open_db(read_only=False, path=db_path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT * FROM approvals WHERE approval_id = ?", [approval_id]).fetchone()
+        if row is None:
+            raise ApprovalError("NOT_FOUND", f"no approval {approval_id}")
+        if row["status"] != "pending":
+            raise ApprovalError("ALREADY_DECIDED", f"approval {approval_id} is already {row['status']}")
+        proposed = json.loads(row["proposed_action"])
+        if decision == "approved" and proposed.get("senior_required") and role != "senior":
+            raise ApprovalError("SENIOR_REQUIRED", "this case needs a senior reviewer (amount above the limit or a cancelled subscription)")
+        rid = proposed.get("refund_id")
+        if rid:
+            refund = conn.execute("SELECT * FROM refunds WHERE refund_id = ?", [rid]).fetchone()
+            new_status = "approved" if decision == "approved" else "rejected"
+            try:
+                assert_transition("refund", refund["status"], new_status)
+            except IllegalTransition as exc:
+                raise ApprovalError("ILLEGAL_STATE", str(exc)) from exc
+            conn.execute("UPDATE refunds SET status = ?, approved_by = ? WHERE refund_id = ?", [new_status, reviewer.strip(), rid])
+        conn.execute("UPDATE approvals SET status = ?, reviewer = ?, decided_at = ? WHERE approval_id = ?",
+                     [decision, reviewer.strip(), now, approval_id])
+        conn.commit()
+        return {"approval_id": approval_id, "decision": decision, "reviewer": reviewer.strip(), "role": role, "run_id": row["run_id"], "proposed": proposed}
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+__all__ = ["record_approval", "request_approval", "list_approvals", "decide_approval", "ApprovalError", "REFUND_TRANSITIONS"]

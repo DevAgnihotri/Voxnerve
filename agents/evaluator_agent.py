@@ -37,11 +37,17 @@ def kb_rule_ids(kb_dir: Path) -> set[str]:
     return ids
 
 
-def expected_outcome(analysis: dict, evidence: dict, thr: dict, now: datetime) -> dict:
+def expected_outcome(analysis: dict, evidence: dict, thr: dict, now: datetime, plan: dict | None = None) -> dict:
     """The Evaluator's own opinion of the right answer: {"decision", "amount", "human"}. Deliberately a separate implementation."""
     v, L = thr["values"], thr["lists"]
     c = evidence.get("customer") or {}
     intent, text = analysis.get("intent"), analysis.get("text", "")
+    if plan and plan.get("route") == "escalate_direct":                      # the Supervisor already said "a human"
+        return {"decision": "escalate", "amount": None, "human": True}
+    if re.search(r"lawyer|legal|court|regulator|advocate", text, re.I) or intent in ("escalation", "cancel_service"):
+        return {"decision": "escalate", "amount": None, "human": True}
+    if intent in ("plan_change", "general_inquiry") and not c:                 # information questions need no customer data
+        return {"decision": "faq", "amount": None, "human": False}
     if not c:
         return {"decision": "escalate", "amount": None, "human": True}
     # open ticket about the same problem inside the duplicate window?
@@ -99,7 +105,7 @@ class EvaluatorAgent:
         except Exception as exc:                                  # noqa: BLE001
             return {"status": "skipped", "reason": f"{type(exc).__name__}"}
 
-    def evaluate(self, analysis: dict, evidence: dict, draft: dict, now: datetime | None = None) -> dict:
+    def evaluate(self, analysis: dict, evidence: dict, draft: dict, now: datetime | None = None, plan: dict | None = None) -> dict:
         issues: list[dict] = []
         checks: list[tuple[str, bool]] = []
 
@@ -118,7 +124,7 @@ class EvaluatorAgent:
             return self._verdict(issues, checks, {"status": "skipped", "reason": "schema invalid"})
         cited = set(draft["cited_rule_ids"])
         reply = draft["customer_reply"]
-        exp = expected_outcome(analysis, evidence, self.thr, now or self.s.now())
+        exp = expected_outcome(analysis, evidence, self.thr, now or self.s.now(), plan)
 
         # 2 citations
         unknown = sorted(r for r in cited if r not in self.kb_ids and not r.startswith("THRESHOLDS"))
